@@ -258,7 +258,8 @@ signal finished
 	準備
 """
 func _ready( ):
-	if OS.get_name( ) == "HTML5":
+	# HTML5 もしくは デバッグモード時には強制的にスレッド未使用モードに変更する
+	if OS.get_name( ) == "HTML5" or OS.is_debug_build( ):
 		self.no_thread_mode = true
 
 	if AudioServer.get_bus_index( self.midi_master_bus_name ) == -1:
