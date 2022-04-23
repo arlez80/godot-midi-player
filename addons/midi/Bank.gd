@@ -1,5 +1,7 @@
 """
-	Sound Bank by Yui Kinomoto @arlez80
+	Sound Bank by あるる（きのもと 結衣） @arlez80
+
+	MIT License
 """
 
 const drum_track_bank:int = 128
@@ -17,8 +19,9 @@ class Instrument:
 	var vel_range_min:int = 0
 	var vel_range_max:int = 127
 	var preset:Preset
-	# var assine_group = 0	# reserved
+	# var assine_group:int = 0	# reserved
 
+	# 遅くなるので初期設定を削除
 	"""
 	func _init( ):
 		self.ads_state = [
@@ -31,7 +34,7 @@ class Instrument:
 		]
 	"""
 
-# VolumeState
+# 音量
 class VolumeState:
 	var time:float = 0.0
 	var volume_db:float = 0.0
@@ -40,7 +43,7 @@ class VolumeState:
 		self.time = _time
 		self.volume_db = _volume_db
 
-# Preset
+# プリセット
 class Preset:
 	var name:String = ""
 	var number:int = 0
@@ -60,10 +63,12 @@ class TempSoundFontBag:
 	var instrument:TempSoundFontInstrument
 	var pan:float = 0.5
 
+# SoundFont解析用
 class TempSoundFontInstrument:
 	var name:String = ""
 	var bags:Array = Array( )	# TempSoundFontBag[]
 
+# SoundFont解析用
 class TempSoundFontRange:
 	var low:int
 	var high:int
@@ -79,6 +84,7 @@ class TempSoundFontRange:
 
 		return new
 
+# SoundFont解析用
 class TempSoundFontInstrumentBag:
 	var sample:SoundFont.SoundFontSampleHeader
 	var sample_id:int = -1
@@ -115,6 +121,7 @@ class TempSoundFontInstrumentBag:
 
 		return new
 
+# SoundFont解析用
 class TempSoundFontInstrumentBagADSR:
 	var attack_vol_env_time:float = 0.001	# sec
 	var decay_vol_env_time:float = 0.001	# sec
@@ -138,7 +145,11 @@ const head_silent_second:float = 1.0 / 8.0
 var head_silent:PoolByteArray = PoolByteArray([])
 
 """
-	追加
+	プリセットに波形を追加する
+
+	@param	program_number	プログラム番号
+	@param	base_sample		基準のサンプリング周波数
+	@param	base_key		基準のキー番号
 """
 func set_preset_sample( program_number:int, base_sample:int, base_key:int ) -> void:
 	var preset:Preset = Preset.new( )
@@ -154,13 +165,19 @@ func set_preset_sample( program_number:int, base_sample:int, base_key:int ) -> v
 	self.set_preset( program_number, preset )
 
 """
-	追加
+	プリセットを追加する
+
+	@param	program_number	プログラム番号
+	@param	preset			プリセットデータ
 """
 func set_preset( program_number:int, preset:Preset ) -> void:
 	self.presets[program_number] = preset
 
 """
 	指定した楽器を取得
+
+	@param	program_number	プログラム番号
+	@param	bank			バンク番号
 """
 func get_preset( program_number:int, bank:int = 0 ) -> Preset:
 	var pc:int = program_number | ( bank << 7 )
@@ -183,8 +200,12 @@ func get_preset( program_number:int, bank:int = 0 ) -> Preset:
 
 """
 	サウンドフォント読み込み
+
+	@param	sf:SoundFont.SoundFontData	サウンドフォントデータ（何故かMidiPlayer.gdでエラーがでるので型を付けていない）
+	@param	needs_program_numbers		指定した番号のプログラム番号のみ読み込む
 """
-func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = [] ) -> void:
+func read_soundfont( _sf, need_program_numbers:Array = [] ) -> void:
+	var sf:SoundFont.SoundFontData = _sf
 	var sf_insts:Array = self._read_soundfont_pdta_inst( sf )
 
 	if self.head_silent.size( ) == 0:
@@ -246,6 +267,12 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 	#		printt( i, diff )
 	#printt( "all", times[-1] - times[0] )
 
+"""
+	サウンドフォントからプリセットデータを読み込む
+
+	@param	sf	サウンドフォントデータ
+	@return	プリセットデータ
+"""
 func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 	var sf_insts:Array = Array( )
 	var bag_index:int = 0
@@ -329,6 +356,16 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 
 	return sf_insts
 
+"""
+	サウンドフォントから波形を取り出してプリセットに追加する
+
+	!!! warning !!!
+	この関数は「長大関数」化しているが、GDScriptのメンバ関数呼び出しが遅いためすべてインライン展開したのが原因。
+	いずれ、Godot EngineのVMが高速化したら関数を分割する予定。
+
+	@param	sf		サウンドフォントデータ
+	@param	preset	プリセット
+"""
 func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:Preset ) -> void:
 	var sample_base:PoolByteArray = sf.sdta.smpl
 	var loaded_sample_data:Dictionary = Dictionary( )
@@ -436,6 +473,11 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 				instrument.vel_range_min = vel_range_min
 				instrument.vel_range_max = vel_range_max
 
+"""
+	通知（メモリ破棄用）
+
+	@param	what	通知要因
+"""
 func _notification( what:int ):
 	if what == NOTIFICATION_PREDELETE:
 		for i in self.presets.keys( ):
