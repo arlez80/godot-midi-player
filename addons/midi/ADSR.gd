@@ -7,8 +7,6 @@
 extends AudioStreamPlayer
 
 class_name AudioStreamPlayerADSR
-
-const Bank = preload( "Bank.gd" )
 const gap_second:float = 44100.0 / 1024.0 / 1000.0
 
 # 発音チャンネル

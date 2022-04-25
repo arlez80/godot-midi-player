@@ -145,6 +145,13 @@ class MIDIChunkData:
 	var size:int
 	var stream:StreamPeerBuffer
 
+class SMFParseResult:
+	var error:int = OK
+	var data:SMFData = null
+
+	func _init( ):
+		pass
+
 class SMFData:
 	var format_type:int
 	var track_count:int
@@ -251,33 +258,42 @@ var last_event_type:int = 0
 	ファイルから読み込み
 
 	@param	path	ファイルパス
-	@return	smf or null(read error)
+	@return	SMFParseResult
 """
-func read_file( path:String ) -> SMFData:
-	var f = File.new( )
+func read_file( path:String ) -> SMFParseResult:
+	var result: = SMFParseResult.new( )
+	var f: = File.new( )
 
-	if f.open( path, f.READ ) != OK:
-		return null
-		#push_error( "cant read file %s" % path )
-		#breakpoint
+	var err:int = f.open( path, f.READ )
+	if err != OK:
+		result.error = err
+		return result
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( f.get_buffer( f.get_len( ) ) )
 	stream.big_endian = true
 	f.close( )
 
-	return self._read( stream )
+	result.data = self._read( stream )
+	if result.data == null:
+		result.error = ERR_PARSE_ERROR
+	return result
 
 """
 	配列から読み込み
 
 	@param	data	データ
-	@return	smf or null(read error)
+	@return	SMFParseResult
 """
-func read_data( data:PoolByteArray ) -> SMFData:
+func read_data( data:PoolByteArray ) -> SMFParseResult:
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( data )
 	stream.big_endian = true
-	return self._read( stream )
+
+	var result: = SMFParseResult.new( )
+	result.data = self._read( stream )
+	if result.data == null:
+		result.error = ERR_PARSE_ERROR
+	return result
 
 """
 	ストリームから読み込み

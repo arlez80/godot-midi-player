@@ -3,9 +3,9 @@
 
 	MIT License
 """
+#extends Resource
 
 const drum_track_bank:int = 128
-const SoundFont = preload( "SoundFont.gd" )
 
 class_name Bank
 
@@ -138,7 +138,7 @@ class TempSoundFontInstrumentBagADSR:
 		return new
 
 # 音色テーブル
-var presets:Dictionary = Dictionary( )
+export(Dictionary) var presets:Dictionary = Dictionary( )
 # 頭の無音
 const head_silent_samples:int = 44100 / 8
 const head_silent_second:float = 1.0 / 8.0
@@ -201,11 +201,10 @@ func get_preset( program_number:int, bank:int = 0 ) -> Preset:
 """
 	サウンドフォント読み込み
 
-	@param	sf:SoundFont.SoundFontData	サウンドフォントデータ（何故かMidiPlayer.gdでエラーがでるので型を付けていない）
+	@param	sf:	サウンドフォントデータ
 	@param	needs_program_numbers		指定した番号のプログラム番号のみ読み込む
 """
-func read_soundfont( _sf, need_program_numbers:Array = [] ) -> void:
-	var sf:SoundFont.SoundFontData = _sf
+func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = [] ) -> void:
 	var sf_insts:Array = self._read_soundfont_pdta_inst( sf )
 
 	if self.head_silent.size( ) == 0:

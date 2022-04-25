@@ -192,24 +192,35 @@ class SoundFontSampleHeader:
 	var sample_link:int = 0
 	var sample_type:int = 0
 
+# 読み込んだ
+class SoundFontParseResult:
+	var error:int = OK
+	var data:SoundFontData = null
+
+	func _init( ):
+		pass
+
 """
 	ファイルから読み込み
 
 	@param	path	ファイルパス
 	@return	サウンドフォント
 """
-func read_file( path:String ) -> SoundFontData:
+func read_file( path:String ) -> SoundFontParseResult:
+	var result: = SoundFontParseResult.new( )
 	var f:File = File.new( )
 
-	if f.open( path, f.READ ) != OK:
-		push_error( "error: cant read file %s" % path )
-		breakpoint
+	var err:int = f.open( path, f.READ )
+	if err != OK:
+		result.error = err
+		return result
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( f.get_buffer( f.get_len( ) ) )
 	stream.big_endian = false
 	f.close( )
 
-	return self._read( stream )
+	result.data = self._read( stream )
+	return result
 
 """
 	配列から読み込み
@@ -217,11 +228,14 @@ func read_file( path:String ) -> SoundFontData:
 	@param	data	データ
 	@return	サウンドフォント
 """
-func read_data( data:PoolByteArray ) -> SoundFontData:
+func read_data( data:PoolByteArray ) -> SoundFontParseResult:
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( data )
 	stream.big_endian = false
-	return self._read( stream )
+
+	var result: = SoundFontParseResult.new( )
+	result.data = self._read( stream )
+	return result
 
 """
 	読み込み

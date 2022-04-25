@@ -11,9 +11,6 @@ class_name MidiPlayer
 # -----------------------------------------------------------------------------
 # Import
 const ADSR = preload( "ADSR.tscn" )
-const SMF = preload( "SMF.gd" )
-const SoundFont = preload( "SoundFont.gd" )
-const Bank = preload( "Bank.gd" )
 
 # -------------------------------------------------------
 # 定数
@@ -357,10 +354,13 @@ func _prepare_to_play( ) -> bool:
 
 	# ファイル読み込み
 	if self.smf_data == null:
-		var smf_reader = SMF.new( )
-		self.smf_data = smf_reader.read_file( self.file )
-		self.playing = true
-		if self.smf_data == null:
+		var smf_reader: = SMF.new( )
+		var result: = smf_reader.read_file( self.file )
+		if result.error == OK:
+			self.smf_data = result.data
+			self.playing = true
+		else:
+			self.smf_data = null
 			self.playing = false
 			self._unlock( "prepare_to_play" )
 			return false
@@ -588,14 +588,15 @@ func set_soundfont( path:String ) -> void:
 		self._unlock( "set_soundfont" )
 		return
 
-	var sf_reader:SoundFont = SoundFont.new( )
-	var sf2:SoundFont.SoundFontData = sf_reader.read_file( soundfont )
+	var sf_reader: = SoundFont.new( )
+	var result: = sf_reader.read_file( soundfont )
 
-	self.bank = Bank.new( )
-	if self.load_all_voices_from_soundfont:
-		self.bank.read_soundfont( sf2 )
-	else:
-		self.bank.read_soundfont( sf2, self._used_program_numbers )
+	if result.error == OK:
+		self.bank = Bank.new( )
+		if self.load_all_voices_from_soundfont:
+			self.bank.read_soundfont( result.data )
+		else:
+			self.bank.read_soundfont( result.data, self._used_program_numbers )
 
 	self._unlock( "set_soundfont" )
 
