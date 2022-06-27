@@ -6,7 +6,7 @@ extends Node
 	MIT License
 """
 
-class_name MidiPlayer
+class_name MidiPlayer, "icon.png"
 
 # -----------------------------------------------------------------------------
 # Import
