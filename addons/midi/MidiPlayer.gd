@@ -295,6 +295,24 @@ func _ready( ):
 			AudioServer.add_bus_effect( midi_channel_bus_idx, cae.ae_panner )
 			AudioServer.add_bus_effect( midi_channel_bus_idx, cae.ae_reverb )
 			self.channel_audio_effects.append( cae )
+	else:
+		for i in range( 0, 16 ):
+			var midi_channel_bus_idx:int = 0
+			for k in range( AudioServer.get_bus_count( ) ):
+				if AudioServer.get_bus_name( k ) == self.midi_channel_bus_name % i:
+					midi_channel_bus_idx = k
+					break
+
+			var cae: = GodotMIDIPlayerChannelAudioEffect.new( )
+			for k in range( AudioServer.get_bus_effect_count( midi_channel_bus_idx ) ):
+				var ae: = AudioServer.get_bus_effect( midi_channel_bus_idx, k )
+				if ae is AudioEffectPanner:
+					cae.ae_panner = ae
+				elif ae is AudioEffectReverb:
+					cae.ae_reverb = ae
+				elif ae is AudioEffectChorus:
+					cae.ae_chorus = ae
+			self.channel_audio_effects.append( cae )
 	self.is_audio_server_inited = true
 
 	self.channel_status = []
