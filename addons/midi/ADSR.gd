@@ -7,7 +7,7 @@
 extends AudioStreamPlayer
 
 class_name AudioStreamPlayerADSR
-const gap_second:float = 44100.0 / 1024.0 / 1000.0
+const gap_second:float = 1024.0 / 44100.0
 
 # 発音チャンネル
 var channel_number:int = -1
