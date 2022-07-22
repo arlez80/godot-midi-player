@@ -1180,16 +1180,16 @@ func _process_track_sys_ex_reset_all_channels( ) -> void:
 	@return	data_aとdata_bに入っている内容が同一であれば true を返す
 """
 func _is_same_data( data_a:Array, data_b:Array ) -> bool:
-	if len( data_a ) != len( data_b ): return false
+	if len( data_a ) != len( data_b ):
+		return false
 
-	var id:int = 0
-	var incorrect:bool = false
+	var idx:int = 0
 	for t in data_a:
-		if t != -1 and t != data_b[id]:
-			incorrect = true
-			break
-		id += 1
-	return not incorrect
+		if t != -1 and t != data_b[idx]:
+			return true
+		idx += 1
+
+	return false
 
 """
 	未使用 AudioStreamPlayerADSR を取得する
