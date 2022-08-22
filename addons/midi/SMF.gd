@@ -254,13 +254,13 @@ class MIDIEventSystemEvent extends MIDIEvent:
 
 var last_event_type:int = 0
 
-"""
-	ファイルから読み込み
-
-	@param	path	ファイルパス
-	@return	SMFParseResult
-"""
 func read_file( path:String ) -> SMFParseResult:
+	#
+	# ファイルから読み込み
+	# @param	path	ファイルパス
+	# @return	SMFParseResult
+	#
+
 	var result: = SMFParseResult.new( )
 	var f: = File.new( )
 
@@ -278,13 +278,13 @@ func read_file( path:String ) -> SMFParseResult:
 		result.error = ERR_PARSE_ERROR
 	return result
 
-"""
-	配列から読み込み
-
-	@param	data	データ
-	@return	SMFParseResult
-"""
 func read_data( data:PoolByteArray ) -> SMFParseResult:
+	#
+	# 配列から読み込み
+	# @param	data	データ
+	# @return	SMFParseResult
+	#
+
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.set_data_array( data )
 	stream.big_endian = true
@@ -295,13 +295,13 @@ func read_data( data:PoolByteArray ) -> SMFParseResult:
 		result.error = ERR_PARSE_ERROR
 	return result
 
-"""
-	ストリームから読み込み
-
-	@param	input	ストリーム
-	@return	smf
-"""
 func _read( input:StreamPeerBuffer ) -> SMFData:
+	#
+	# ストリームから読み込み
+	# @param	input	ストリーム
+	# @return	smf
+	#
+
 	var header:MIDIChunkData = self._read_chunk_data( input )
 	if header.id != "MThd" and header.size != 6:
 		print( "expected MThd header" )
@@ -321,14 +321,14 @@ func _read( input:StreamPeerBuffer ) -> SMFData:
 
 	return smf
 
-"""
-	トラックの読み込み
-
-	@param	input			ストリーム
-	@param	track_number	トラック番号
-	@return	track data or null(read error)
-"""
 func _read_track( input:StreamPeerBuffer, track_number:int ) -> MIDITrack:
+	#
+	# トラックの読み込み
+	# @param	input			ストリーム
+	# @param	track_number	トラック番号
+	# @return	track data or null(read error)
+	#
+
 	var track_chunk:MIDIChunkData = self._read_chunk_data( input )
 	if track_chunk.id != "MTrk":
 		print( "Unknown chunk: " + track_chunk.id )
@@ -360,23 +360,23 @@ func _read_track( input:StreamPeerBuffer, track_number:int ) -> MIDITrack:
 
 	return MIDITrack.new( track_number, events )
 
-"""
-	システムイベントか否かを返す
-
-	@param	b	イベント番号
-	@return	システムイベントならtrueを返す
-"""
 func _is_system_event( b:int ) -> bool:
+	#
+	# システムイベントか否かを返す
+	# @param	b	イベント番号
+	# @return	システムイベントならtrueを返す
+	#
+
 	return ( b & 0xf0 ) == 0xf0
 
-"""
-	システムイベントの読み込み
-
-	@param	stream	ストリーム
-	@param	event_type_byte
-	@return	システムイベントデータ、エラー時にnullを返す
-"""
 func _read_system_event( stream:StreamPeerBuffer, event_type_byte:int ):
+	#
+	# システムイベントの読み込み
+	# @param	stream	ストリーム
+	# @param	event_type_byte
+	# @return	システムイベントデータ、エラー時にnullを返す
+	#
+
 	if event_type_byte == 0xff:
 		var meta_type:int = stream.get_u8( )
 		var size:int = self._read_variable_int( stream )
@@ -478,14 +478,14 @@ func _read_system_event( stream:StreamPeerBuffer, event_type_byte:int ):
 	print( "Unknown system event type: %x" % event_type_byte )
 	return null
 
-"""
-	通常のイベント読み込み
-
-	@param	stream			ストリームデータ
-	@param	event_type_byte	イベント番号
-	@return	MIDIEvent
-"""
 func _read_event( stream:StreamPeerBuffer, event_type_byte:int ) -> MIDIEvent:
+	#
+	# 通常のイベント読み込み
+	# @param	stream			ストリームデータ
+	# @param	event_type_byte	イベント番号
+	# @return	MIDIEvent
+	#
+
 	var param:int = 0
 
 	if ( event_type_byte & 0x80 ) == 0:
@@ -521,13 +521,13 @@ func _read_event( stream:StreamPeerBuffer, event_type_byte:int ) -> MIDIEvent:
 	print( "unknown event type: %d" % event_type_byte )
 	return null
 
-"""
-	可変長数値の読み込み
-
-	@param	stream	ストリームデータ
-	@return	数値
-"""
 func _read_variable_int( stream:StreamPeerBuffer ) -> int:
+	#
+	# 可変長数値の読み込み
+	# @param	stream	ストリームデータ
+	# @return	数値
+	#
+
 	var result:int = 0
 
 	while true:
@@ -541,12 +541,13 @@ func _read_variable_int( stream:StreamPeerBuffer ) -> int:
 
 	return result
 
-"""
-	チャンクデータの読み込み
-	@param	stream	ストリーム
-	@return	chunk data
-"""
 func _read_chunk_data( stream:StreamPeerBuffer ) -> MIDIChunkData:
+	#
+	# チャンクデータの読み込み
+	# @param	stream	ストリーム
+	# @return	chunk data
+	#
+
 	var mcd:MIDIChunkData = MIDIChunkData.new( )
 	mcd.id = self._read_string( stream, 4 )
 	mcd.size = stream.get_32( )
@@ -557,27 +558,27 @@ func _read_chunk_data( stream:StreamPeerBuffer ) -> MIDIChunkData:
 
 	return mcd
 
-"""
-	文字列の読み込み
-
-	@param	stream	ストリーム
-	@param	size	文字数
-	@return 文字列
-"""
 func _read_string( stream:StreamPeerBuffer, size:int ) -> String:
+	#
+	# 文字列の読み込み
+	# @param	stream	ストリーム
+	# @param	size	文字数
+	# @return 文字列
+	#
+
 	return stream.get_partial_data( size )[1].get_string_from_ascii( )
 
 # -----------------------------------------------------------------------------
 # 書き込み: Writer
 
-"""
-	書き込む
-
-	@param	smf	SMF structure
-	@param	running_status	use running status
-	@return	PoolByteArray
-"""
 func write( smf:SMF, running_status:bool = false ):
+	#
+	# 書き込む
+	# @param	smf	SMF structure
+	# @param	running_status	use running status
+	# @return	PoolByteArray
+	#
+
 	var stream:StreamPeerBuffer = StreamPeerBuffer.new( )
 	stream.big_endian = true
 	
@@ -595,22 +596,23 @@ func write( smf:SMF, running_status:bool = false ):
 
 	return stream.data_array
 
-"""
-	トラックデータソート用
-"""
 class TrackEventSorter:
+	#
+	# トラックデータソート用
+	#
+
 	static func sort( a, b ):
 		if a.time < b.time:
 			return true
 		return false
 
-"""
-	可変長数字を書き込む
-
-	@param	stream
-	@param	i
-"""
 func _write_variable_int( stream:StreamPeerBuffer, i:int ):
+	#
+	# 可変長数字を書き込む
+	# @param	stream
+	# @param	i
+	#
+
 	var numbers:Array = []
 
 	while true:
@@ -624,14 +626,14 @@ func _write_variable_int( stream:StreamPeerBuffer, i:int ):
 		stream.put_u8( numbers.pop_back( ) | 0x80 )
 	stream.put_u8( numbers.pop_back( ) )
 
-"""
-	トラックデータを書き込む
-
-	@param	stream
-	@param	track
-	@param	running_status
-"""
 func _write_track( stream:StreamPeerBuffer, track, running_status:bool ) -> bool:
+	#
+	# トラックデータを書き込む
+	# @param	stream
+	# @param	track
+	# @param	running_status
+	#
+
 	var events:Array = track.events.duplicate( )
 	events.sort_custom( TrackEventSorter, "sort" )
 
@@ -717,13 +719,13 @@ func _write_track( stream:StreamPeerBuffer, track, running_status:bool ) -> bool
 
 	return true
 
-"""
-	システムイベント書き込み
-
-	@param	stream
-	@param	event
-"""
 func _write_system_event( stream:StreamPeerBuffer, event ):
+	#
+	# システムイベント書き込み
+	# @param	stream
+	# @param	event
+	#
+
 	event = event.args
 	match event.type:
 		MIDISystemEventType.sys_ex:
