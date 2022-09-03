@@ -2,7 +2,7 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/E1E44AWTA)
 
-Software MIDI player library for Godot Engine 3.4 later
+Software MIDI player library for Godot Engine 3.4 and 3.5 later
 
 * Changes play speed.
 * Set tempo.
