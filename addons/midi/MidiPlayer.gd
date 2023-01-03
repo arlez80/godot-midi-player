@@ -192,7 +192,7 @@ export (int, 10, 480) var sequence_per_seconds:int = 120
 var thread:Thread = null
 var mutex:Mutex = Mutex.new()
 var thread_delete:bool = false
-var no_thread_mode:bool = false
+var no_thread_mode:bool = true
 # MIDIデータ
 var smf_data:SMF.SMFData = null setget set_smf_data
 # MIDIトラックデータ smf_dataを再生用に加工したデータが入る
@@ -683,16 +683,18 @@ func _process( delta:float ) -> void:
 	# @param	delta
 	#
 
-	if self.no_thread_mode:
-		self._sequence( delta )
-	else:
-		if self.thread == null or ( not self.thread.is_alive( ) ):
-			self._lock( "_process" )
-			if self.thread != null:
-				self.thread.wait_to_finish( )
-			self.thread = Thread.new( )
-			self.thread.start( self, "_thread_process" )
-			self._unlock( "_process" )
+	self._sequence( delta )
+
+	#if self.no_thread_mode:
+	#	self._sequence( delta )
+	#else:
+	#	if self.thread == null or ( not self.thread.is_alive( ) ):
+	#		self._lock( "_process" )
+	#		if self.thread != null:
+	#			self.thread.wait_to_finish( )
+	#		self.thread = Thread.new( )
+	#		self.thread.start( self, "_thread_process" )
+	#		self._unlock( "_process" )
 
 func _thread_process( ) -> void:
 	#
