@@ -57,7 +57,8 @@ class TempSoundFontBag:
 	var preset:Preset
 	var coarse_tune:int
 	var fine_tune:int
-	var key_range:TempSoundFontRange
+	var key_range:TempSoundFontRange = TempSoundFontRange.new( 0, 127 )
+	var vel_range:TempSoundFontRange = TempSoundFontRange.new( 0, 127 )
 	var instrument:TempSoundFontInstrument
 	var pan:float = 0.5
 
@@ -97,12 +98,13 @@ class TempSoundFontInstrumentBag:
 	var sample_modes:int = -1
 	var key_range:TempSoundFontRange = TempSoundFontRange.new( 0, 127 )
 	var vel_range:TempSoundFontRange = TempSoundFontRange.new( 0, 127 )
+	var has_vel_range:bool = false
 	var volume_db:float = 0.0
 	var adsr:TempSoundFontInstrumentBagADSR = TempSoundFontInstrumentBagADSR.new( )
 
 	func duplicate( ) -> TempSoundFontInstrumentBag:
 		var new:TempSoundFontInstrumentBag = TempSoundFontInstrumentBag.new( )
-		new.sample = self.sample
+		new.sample = sample
 		new.sample_id = sample_id
 		new.sample_start_offset = sample_start_offset
 		new.sample_end_offset = sample_end_offset
@@ -114,6 +116,7 @@ class TempSoundFontInstrumentBag:
 		new.keynum = keynum
 		new.key_range = key_range.duplicate( )
 		new.vel_range = vel_range.duplicate( )
+		new.has_vel_range = has_vel_range
 		new.volume_db = volume_db
 		new.adsr = adsr.duplicate( )
 
@@ -239,6 +242,8 @@ func read_soundfont( sf:SoundFont.SoundFontData, need_program_numbers:Array = []
 						bag.fine_tune = gen.amount
 					SoundFont.gen_oper_key_range:
 						bag.key_range = TempSoundFontRange.new( gen.uamount & 0xFF, gen.uamount >> 8 )
+					SoundFont.gen_oper_vel_range:
+						bag.vel_range = TempSoundFontRange.new( gen.uamount & 0xFF, gen.uamount >> 8 )
 					SoundFont.gen_oper_pan:
 						bag.pan = float( gen.amount + 500 ) / 1000.0
 					SoundFont.gen_oper_instrument:
@@ -298,6 +303,7 @@ func _read_soundfont_pdta_inst( sf:SoundFont.SoundFontData ) -> Array:
 					SoundFont.gen_oper_vel_range:
 						bag.vel_range.high = gen.uamount >> 8
 						bag.vel_range.low = gen.uamount & 0xFF
+						bag.has_vel_range = true
 					SoundFont.gen_oper_overriding_root_key:
 						bag.original_key = gen.amount
 					SoundFont.gen_oper_start_addrs_offset:
@@ -411,13 +417,16 @@ func _read_soundfont_preset_compose_sample( sf:SoundFont.SoundFontData, preset:P
 
 				array_base_pitch.append( base_pitch )
 
-				if sample.sample_type != SoundFont.sample_link_mono_sample and sample.sample_type != SoundFont.sample_link_rom_mono_sample:
+				if (
+					sample.sample_type == SoundFont.sample_link_linked_sample
+				or	sample.sample_type == SoundFont.sample_link_rom_linked_sample
+				):
 					sample = sf.pdta.shdr[sample.sample_link]
 				else:
 					break
 
 			var key_range:TempSoundFontRange = ibag.key_range
-			var vel_range:TempSoundFontRange = ibag.vel_range
+			var vel_range:TempSoundFontRange = ibag.vel_range if ibag.has_vel_range else pbag.vel_range
 			var vel_range_min:int = vel_range.low
 			var vel_range_max:int = vel_range.high
 
